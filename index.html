@@ -68,6 +68,7 @@ label.l{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media(min-width:600px){.modal{align-items:center}.sheet{border-radius:28px}}
 .sheet h2{margin-bottom:6px}.sheet .acts{display:flex;gap:10px;margin-top:18px}.sheet .acts .btn{flex:1}
+.xbtn{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;line-height:1;flex:none;transition:background .15s,color .15s,transform .15s}.xbtn:hover{background:var(--ember-t);color:var(--ember-ink);border-color:rgba(217,107,39,.35)}.xbtn:active{transform:scale(.94)}
 .pscroll{max-height:48vh;overflow:auto;padding:4px 6px 4px 0;margin:12px 0 6px;position:relative}
 .pscroll h3{margin:18px 0 8px;font-size:16.5px;color:var(--ember-ink)}.pscroll ul{padding:0;margin:0;list-style:none}
 .pscroll li{padding:12px 14px 12px 44px;background:var(--ember-t);border-radius:14px;margin-bottom:10px;position:relative;font-size:14.5px}
@@ -240,7 +241,7 @@ details.pn{margin-top:10px;background:var(--ember-t);border-radius:14px;padding:
  <button class="btn pri block" id="pBtn" disabled>Baca sampai bawah dulu</button></div></div>
 <div class="modal" id="m-confirm"><div class="sheet" style="text-align:center"><div style="font-size:42px">🪵</div><h2>Beneran?</h2><p class="mut">Pastikan kamu sudah membaca aturan mainnya sampai habis.</p><div class="acts"><button class="btn" id="cBack">Baca lagi</button><button class="btn pri" id="cOk">Okeh °u°</button></div></div></div>
 <div class="modal" id="m-admin-verify"><div class="sheet"><h2>Verifikasi Khusus Pembuat Aplikasi</h2><p class="mut">Masukkan kode rahasia untuk masuk sebagai Fajar Muharram.</p><label class="l" for="adminCodeIn">Kode rahasia</label><input type="password" id="adminCodeIn" inputmode="numeric" autocomplete="off"><p class="err" id="adminErr"></p><div class="acts"><button class="btn" id="avNo">Batal</button><button class="btn pri" id="avOk">Verifikasi</button></div></div></div>
-<div class="modal" id="m-picker" data-dismiss><div class="sheet"><h2 id="pkTitle">Pilih teman sekelas</h2><input type="text" id="pkSearch" placeholder="Cari nama…" autocomplete="off" style="margin:12px 0"><div id="pkList"></div><button class="btn block" id="pkSkip" style="margin-top:12px">Tidak tahu / Lewati</button></div></div>
+<div class="modal" id="m-picker" data-dismiss><div class="sheet"><div class="rowh"><h2 id="pkTitle" style="margin:0">Pilih teman sekelas</h2><button type="button" class="xbtn" id="pkClose" aria-label="Tutup daftar nama">✕</button></div><input type="text" id="pkSearch" placeholder="Cari nama…" autocomplete="off" style="margin:12px 0"><div id="pkList"></div><button class="btn block" id="pkSkip" style="margin-top:12px">Tidak tahu / Lewati</button></div></div>
 <div class="modal" id="m-mode"><div class="sheet"><h2>Pilih mode privasi</h2><p class="mut">Teman sekelas tidak akan pernah tahu siapa memilih siapa. Mode ini hanya menentukan apakah pembuat aplikasi boleh melihat jawabanmu.</p>
  <button class="optc" data-mode="anon"><b>🕶 Anonim</b><small>Jawabanmu tidak bisa dilihat siapa pun, termasuk pembuat.</small></button>
  <button class="optc" data-mode="visible"><b>👁 Boleh Dilihat Pembuat</b><small>Pembuat aplikasi boleh membuka jawabanmu. Teman sekelas tetap tidak tahu.</small></button></div></div>
@@ -501,7 +502,7 @@ function setMeter(v){const q=Q[T.i];v=+v;T.ans[q.id]={...T.ans[q.id],v,t:(T.ans[
 let pk=null;
 function pickName(o){pk=o;$('pkTitle').textContent=o.title||'Pilih teman sekelas';$('pkSearch').value='';pkRender();openM('m-picker');setTimeout(()=>$('pkSearch').focus(),150)}
 function pkRender(){const q=norm($('pkSearch').value),l=STUDENTS.filter(n=>n!==me()&&!pk.exclude.includes(n)&&norm(n).includes(q));$('pkList').innerHTML=l.map(n=>`<button class="nopt" data-n="${esc(n)}">${av(n)}<span>${esc(n)}</span></button>`).join('')||'<div class="empty">Tidak ada nama yang cocok.</div>'}
-$('pkSearch').oninput=pkRender;$('pkList').onclick=e=>{const b=e.target.closest('.nopt');if(!b)return;closeM('m-picker');pk.onPick(b.dataset.n)};$('pkSkip').onclick=()=>{closeM('m-picker');pk.onSkip()};
+$('pkSearch').oninput=pkRender;$('pkList').onclick=e=>{const b=e.target.closest('.nopt');if(!b)return;closeM('m-picker');pk.onPick(b.dataset.n)};$('pkSkip').onclick=()=>{closeM('m-picker');pk.onSkip()};$('pkClose').onclick=()=>closeM('m-picker');
 async function finish(){const a={};Q.forEach(q=>{const x=T.ans[q.id]||{v:'skip'},o={v:x.v==null?'skip':x.v,n:(x.n||'').trim().slice(0,80)};if(q.type==='versus')o.p=x.p||pick(me(),q.id,2);if(q.type==='meter')o.t=x.t||pick(me(),q.id,1)[0];a[q.id]=o});
  const s={name:me(),mode:T.mode,ts:Date.now(),a};DB.subs[s.name]=s;if(!DB.done.includes(s.name))DB.done.push(s.name);const pd=L('pend',[]);if(!pd.includes(s.name))pd.push(s.name);S('pend',pd);persist();try{localStorage.removeItem('unggun.'+dk())}catch{}
  setSync(SYNC);openM('m-thanks');baraApi(170);Snd.podiumWin();syncLocalToRemote().then(()=>setSync(SYNC))}
