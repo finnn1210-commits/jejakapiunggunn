@@ -330,7 +330,7 @@ const first=n=>String(n).split(' ')[0];
 
 /* ===== SINKRONISASI SUPABASE ===== */
 const remote=()=>!!(CONFIG.url&&CONFIG.key&&!CONFIG.key.includes('PASTE_YOUR'));let SYNC='local',syncing=false;
-async function sb(path,o={}){const r=await fetch(CONFIG.url.replace(/\/$/,'')+'/rest/v1/'+path,{...o,headers:{apikey:CONFIG.key,Authorization:'Bearer '+CONFIG.key,'Content-Type':'application/json',...(o.headers||{})}});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function sb(path,o={}){const h={apikey:CONFIG.key,'Content-Type':'application/json',...(o.headers||{})};if(!CONFIG.key.startsWith('sb_'))h.Authorization='Bearer '+CONFIG.key;const r=await fetch(CONFIG.url.replace(/\/$/,'')+'/rest/v1/'+path,{...o,headers:h});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
 const up=(t,rows,key)=>sb(t+'?on_conflict='+key,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
 function setSync(m){SYNC=m;const t=m==='cloud'?'Tersimpan di cloud ✓':'Tersimpan lokal';document.querySelectorAll('.syncpill').forEach(e=>{e.textContent=t;e.classList.toggle('loc',m!=='cloud')})}
 async function syncLocalToRemote(){
