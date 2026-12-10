@@ -500,7 +500,7 @@ $('qBox').addEventListener('pointerup',e=>{if(e.target.id==='rng')setMeter(e.tar
 function setMeter(v){const q=Q[T.i];v=+v;T.ans[q.id]={...T.ans[q.id],v,t:(T.ans[q.id]||{}).t||pick(me(),q.id,1)[0]};saveDraft();const r=$('rng');r.classList.remove('idle');r.style.setProperty('--p',v+'%');$('pct').textContent=v+'%';$('bdg').textContent=mLabel(v)}
 /* pemilih nama */
 let pk=null;
-function pickName(o){pk=o;$('pkTitle').textContent=o.title||'Pilih teman sekelas';$('pkSearch').value='';pkRender();openM('m-picker');setTimeout(()=>$('pkSearch').focus(),150)}
+function pickName(o){pk=o;$('pkTitle').textContent=o.title||'Pilih teman sekelas';$('pkSearch').value='';pkRender();openM('m-picker')}
 function pkRender(){const q=norm($('pkSearch').value),l=STUDENTS.filter(n=>n!==me()&&!pk.exclude.includes(n)&&norm(n).includes(q));$('pkList').innerHTML=l.map(n=>`<button class="nopt" data-n="${esc(n)}">${av(n)}<span>${esc(n)}</span></button>`).join('')||'<div class="empty">Tidak ada nama yang cocok.</div>'}
 $('pkSearch').oninput=pkRender;$('pkList').onclick=e=>{const b=e.target.closest('.nopt');if(!b)return;closeM('m-picker');pk.onPick(b.dataset.n)};$('pkSkip').onclick=()=>{closeM('m-picker');pk.onSkip()};$('pkClose').onclick=()=>closeM('m-picker');
 async function finish(){const a={};Q.forEach(q=>{const x=T.ans[q.id]||{v:'skip'},o={v:x.v==null?'skip':x.v,n:(x.n||'').trim().slice(0,80)};if(q.type==='versus')o.p=x.p||pick(me(),q.id,2);if(q.type==='meter')o.t=x.t||pick(me(),q.id,1)[0];a[q.id]=o});
