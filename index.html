@@ -69,6 +69,11 @@ label.l{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin
 @media(min-width:600px){.modal{align-items:center}.sheet{border-radius:28px}}
 .sheet h2{margin-bottom:6px}.sheet .acts{display:flex;gap:10px;margin-top:18px}.sheet .acts .btn{flex:1}
 .xbtn{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;line-height:1;flex:none;transition:background .15s,color .15s,transform .15s}.xbtn:hover{background:var(--ember-t);color:var(--ember-ink);border-color:rgba(217,107,39,.35)}.xbtn:active{transform:scale(.94)}
+#m-picker{align-items:flex-end}#m-picker .sheet{display:flex;flex-direction:column;height:88dvh;height:88vh;max-height:88dvh;overflow:hidden;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#m-picker .rowh,#m-picker #pkSearch,#m-picker #pkSkip{flex:none}
+#pkList{flex:1;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+@media(max-width:599px){#m-picker.kb{align-items:flex-start}#m-picker.kb .sheet{height:100%;max-height:100%;border-radius:0;padding-top:16px}}
+@media(min-width:600px){#m-picker{align-items:center}#m-picker .sheet{height:min(620px,86vh);max-height:86vh}}
 .pscroll{max-height:48vh;overflow:auto;padding:4px 6px 4px 0;margin:12px 0 6px;position:relative}
 .pscroll h3{margin:18px 0 8px;font-size:16.5px;color:var(--ember-ink)}.pscroll ul{padding:0;margin:0;list-style:none}
 .pscroll li{padding:12px 14px 12px 44px;background:var(--ember-t);border-radius:14px;margin-bottom:10px;position:relative;font-size:14.5px}
@@ -318,7 +323,7 @@ const AVC=['#D96B27','#4E6E58','#C8963E','#A84A10','#35503E','#B5651D','#7A5C3E'
 const av=(n,c='')=>`<span class="av ${c}" style="background:${AVC[hash(n)%AVC.length]}">${esc(n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</span>`;
 let DB={subs:L('subs',{}),done:L('done',[]),open:L('open',false)};
 const persist=()=>{S('subs',DB.subs);S('done',DB.done);S('open',DB.open)};
-let prefs=Object.assign({vol:.5,sfx:true,auto:true},L('prefs',{}));
+let prefs=Object.assign({vol:.5,sfx:true,auto:false},L('prefs',{}));
 let ses=L('session',null),cur='s-welcome';
 const me=()=>ses&&ses.name,isAdmin=()=>!!(ses&&ses.admin&&ses.name===CONFIG.adminName);
 const first=n=>String(n).split(' ')[0];
@@ -485,7 +490,7 @@ function renderQ(keep){const q=Q[T.i],a=T.ans[q.id]||{},n=Q.length,last=T.i===n-
  <div class="noteb"><small id="ncnt">${(a.n||'').length}/80</small><input type="text" id="noteIn" maxlength="80" placeholder="Tambahkan alasan singkat (opsional, anonim)..." value="${esc(a.n||'')}"></div></div>
  <div class="nav"><button class="btn" data-nav="-1" ${T.i?'':'disabled'}>Kembali</button><button class="btn pri" data-nav="1">${last?'Kirim Jawaban':'Lanjut'}</button></div><button class="link skip" id="skipQ">Lewati pertanyaan ini</button>`;
  if(!keep)scrollTo({top:0})}
-function autoNext(){const q=Q[T.i];if(prefs.auto&&T.i<Q.length-1&&isDone(q,T.ans[q.id]))setTimeout(()=>{if(Q[T.i]===q&&cur==='s-test')go(1)},550)}
+function autoNext(){const q=Q[T.i];if(prefs.auto&&q.type!=='single'&&q.type!=='duo'&&T.i<Q.length-1&&isDone(q,T.ans[q.id]))setTimeout(()=>{if(Q[T.i]===q&&cur==='s-test')go(1)},550)}
 function go(d){const q=Q[T.i];if(d>0&&!isDone(q,T.ans[q.id]))return toast(q.type==='squad'?'Pilih 3 teman dulu, atau lewati pertanyaan ini.':'Pilih jawabanmu dulu, atau lewati pertanyaan ini.');if(d>0&&T.i===Q.length-1)return finish();T.i=Math.max(0,T.i+d);saveDraft();renderQ();scrollTo({top:0,behavior:'smooth'})}
 $('qBox').addEventListener('click',e=>{const t=e.target.closest('[data-slot],[data-chip],[data-vs],[data-nav],#modeBtn,#skipQ');if(!t)return;const q=Q[T.i],a=T.ans[q.id]||{};
  if(t.id==='modeBtn')return openM('m-mode');
@@ -500,9 +505,11 @@ $('qBox').addEventListener('pointerup',e=>{if(e.target.id==='rng')setMeter(e.tar
 function setMeter(v){const q=Q[T.i];v=+v;T.ans[q.id]={...T.ans[q.id],v,t:(T.ans[q.id]||{}).t||pick(me(),q.id,1)[0]};saveDraft();const r=$('rng');r.classList.remove('idle');r.style.setProperty('--p',v+'%');$('pct').textContent=v+'%';$('bdg').textContent=mLabel(v)}
 /* pemilih nama */
 let pk=null;
-function pickName(o){pk=o;$('pkTitle').textContent=o.title||'Pilih teman sekelas';$('pkSearch').value='';pkRender();openM('m-picker')}
+function fitPicker(){const m=$('m-picker');if(!m.classList.contains('on'))return;const vv=window.visualViewport;if(vv&&innerWidth<600){const kb=innerHeight-vv.height>110;m.classList.toggle('kb',kb);m.style.height=vv.height+'px';m.style.top=vv.offsetTop+'px'}else{m.classList.remove('kb');m.style.height='';m.style.top=''}}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitPicker);visualViewport.addEventListener('scroll',fitPicker)}
+function pickName(o){pk=o;$('pkTitle').textContent=o.title||'Pilih teman sekelas';$('pkSearch').value='';pkRender();openM('m-picker');$('pkList').scrollTop=0;fitPicker()}
 function pkRender(){const q=norm($('pkSearch').value),l=STUDENTS.filter(n=>n!==me()&&!pk.exclude.includes(n)&&norm(n).includes(q));$('pkList').innerHTML=l.map(n=>`<button class="nopt" data-n="${esc(n)}">${av(n)}<span>${esc(n)}</span></button>`).join('')||'<div class="empty">Tidak ada nama yang cocok.</div>'}
-$('pkSearch').oninput=pkRender;$('pkList').onclick=e=>{const b=e.target.closest('.nopt');if(!b)return;closeM('m-picker');pk.onPick(b.dataset.n)};$('pkSkip').onclick=()=>{closeM('m-picker');pk.onSkip()};$('pkClose').onclick=()=>closeM('m-picker');
+$('pkSearch').oninput=()=>{pkRender();$('pkList').scrollTop=0};$('pkList').onclick=e=>{const b=e.target.closest('.nopt');if(!b)return;closeM('m-picker');pk.onPick(b.dataset.n)};$('pkSkip').onclick=()=>{closeM('m-picker');pk.onSkip()};$('pkClose').onclick=()=>closeM('m-picker');
 async function finish(){const a={};Q.forEach(q=>{const x=T.ans[q.id]||{v:'skip'},o={v:x.v==null?'skip':x.v,n:(x.n||'').trim().slice(0,80)};if(q.type==='versus')o.p=x.p||pick(me(),q.id,2);if(q.type==='meter')o.t=x.t||pick(me(),q.id,1)[0];a[q.id]=o});
  const s={name:me(),mode:T.mode,ts:Date.now(),a};DB.subs[s.name]=s;if(!DB.done.includes(s.name))DB.done.push(s.name);const pd=L('pend',[]);if(!pd.includes(s.name))pd.push(s.name);S('pend',pd);persist();try{localStorage.removeItem('unggun.'+dk())}catch{}
  setSync(SYNC);openM('m-thanks');baraApi(170);Snd.podiumWin();syncLocalToRemote().then(()=>setSync(SYNC))}
