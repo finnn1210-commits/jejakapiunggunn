@@ -121,12 +121,20 @@ details.pn{margin-top:10px;background:var(--ember-t);border-radius:14px;padding:
 .dl{display:grid;gap:12px}.alist .arow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.alist .arow>div{flex:1;min-width:150px}
 /* tour */
 #tutorialOverlay{position:fixed;inset:0;z-index:250;display:none}#tutorialOverlay.on{display:block}
-#tutClick{position:absolute;inset:0}
-#tutHole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(28,22,18,.76),0 0 0 3px var(--spark),0 0 26px 6px rgba(244,185,66,.5);pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s}
-#tutBubble{position:fixed;width:min(340px,calc(100vw - 28px));background:#FBF3E4;border-radius:20px;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.4);pointer-events:none;display:none}
-#tutBubble .stp{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pine-ink);margin-bottom:6px}#tutBubble h3{font-size:18px;margin-bottom:6px;color:var(--ember-ink)}#tutBubble p{margin:0;font-size:14.5px}
-#tutSkip{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:3;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;padding:8px 18px;border-radius:99px;font-weight:700}
-#tutHint{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;color:#FFE9C9;font-weight:700;font-size:14px;animation:pul 1.6s ease-in-out infinite;pointer-events:none}@keyframes pul{50%{opacity:.35}}
+#tutClick{position:absolute;inset:0;cursor:pointer}
+#tutHole{position:fixed;border-radius:22px;box-shadow:0 0 0 9999px rgba(24,18,14,.80),0 0 0 3px var(--spark),0 0 30px 6px rgba(244,185,66,.45);pointer-events:none;transition:left .48s cubic-bezier(.22,1,.36,1),top .48s cubic-bezier(.22,1,.36,1),width .48s cubic-bezier(.22,1,.36,1),height .48s cubic-bezier(.22,1,.36,1)}
+#tutBubble{position:fixed;width:min(360px,calc(100vw - 28px));background:linear-gradient(180deg,#FFFDF9,#FBF1E1);border:1.5px solid rgba(217,107,39,.35);border-radius:22px;padding:18px 20px 16px;box-shadow:0 20px 44px rgba(15,10,6,.48),0 2px 8px rgba(217,107,39,.18);pointer-events:none;display:none;transform-origin:50% 50%;opacity:0;transform:translateY(10px) scale(.96);filter:blur(4px);transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .36s cubic-bezier(.22,1,.36,1),filter .32s ease}
+#tutBubble.show{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+#tutBubble.dissolve{opacity:0;transform:translateY(-8px) scale(.92);filter:blur(8px);transition:opacity .24s ease-in,transform .24s ease-in,filter .24s ease-in}
+#tutBubble::after{content:'';position:absolute;left:var(--ax,50%);width:14px;height:14px;background:#FFFDF9;border-left:1.5px solid rgba(217,107,39,.35);border-top:1.5px solid rgba(217,107,39,.35);transform:translateX(-50%) rotate(45deg);display:none}
+#tutBubble.arr-top::after{display:block;top:-8px;background:#FFFDF9}
+#tutBubble.arr-bot::after{display:block;bottom:-8px;background:#FBF1E1;transform:translateX(-50%) rotate(225deg)}
+#tutBubble .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#tutBubble .stp{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pine-ink);background:var(--pine-t);padding:3px 10px;border-radius:99px}
+#tutBubble .dots{display:flex;gap:5px}#tutBubble .dots i{width:6px;height:6px;border-radius:99px;background:#DFD3C3;transition:all .25s}#tutBubble .dots i.on{width:16px;background:var(--ember)}
+#tutBubble h3{font-size:18px;margin-bottom:6px;color:var(--ember-ink)}#tutBubble p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink)}
+#tutSkip{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:3;background:rgba(28,22,18,.68);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.32);color:#FFF6E8;padding:8px 18px;border-radius:99px;font-weight:700}
+#tutHint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#FFE9C9;font-weight:700;font-size:13.5px;text-shadow:0 2px 8px rgba(0,0,0,.65);animation:pul 1.8s ease-in-out infinite;pointer-events:none}@keyframes pul{50%{opacity:.4}}
 #tutGreet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100vw - 40px));background:#FBF3E4;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);display:none}#tutGreet h2{font-size:21px;color:var(--ember-ink);margin-bottom:10px}
 .demo{pointer-events:none}.demo .nav{margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -410,17 +418,40 @@ const TOUR=[
 {screen:'s-demo',sel:'#dm-priv',t:'Privasi & Hasil Akhir',x:'Pilih Anonim atau Boleh Dilihat Pembuat. Setelah selesai, unduh kartu hasilmu. Peringkat kelas dengan podium 3 → 2 → 1 muncul setelah dibuka admin.'}];
 function startTutorial(greet){Tour.back=cur;Tour.greet=greet;if(greet){$('tgT').textContent=`Halo ${first(me())}! Liat tutorialnya dulu, cuy. Biar gak pusing nantinyah.`;$('tutGreet').style.display='block';$('tutorialOverlay').classList.add('on');$('tutHole').style.cssText='left:50%;top:50%;width:0;height:0';$('tutBubble').style.display='none';$('tutHint').style.display='none';Tour.gt=setTimeout(beginTour,1500);Tour.on=false;Tour.wait=true}else beginTour()}
 function beginTour(){clearTimeout(Tour.gt);Tour.wait=false;$('tutGreet').style.display='none';tourStart(TOUR,()=>{if(Tour.greet)(renderMain(),show('s-main'));else show(Tour.back)},true)}
-const Tour={steps:[],i:0,on:false,last:0,raf:0,cb:null,back:'s-main',wait:false};
-function tourStart(steps,cb,keepBack){if(!keepBack){Tour.back=cur;Tour.greet=false}Tour.steps=steps;Tour.i=0;Tour.on=true;Tour.cb=cb||null;$('tutorialOverlay').classList.add('on');$('tutHint').style.display='block';$('tutGreet').style.display='none';tourShow();cancelAnimationFrame(Tour.raf);tourLoop()}
-function tourShow(){const s=Tour.steps[Tour.i];if(s.screen&&cur!==s.screen)show(s.screen,true);const b=$('tutBubble');b.innerHTML=`<div class="stp">Langkah ${Tour.i+1} dari ${Tour.steps.length}</div><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p>`;b.style.display='block';Tour.last=Date.now();const el=qs(s.sel);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
-function tourNext(){if(Date.now()-Tour.last<250)return;Tour.i++;if(Tour.i>=Tour.steps.length)return tourEnd();tourShow()}
-function tourEnd(){Tour.on=false;cancelAnimationFrame(Tour.raf);$('tutorialOverlay').classList.remove('on');$('tutBubble').style.display='none';const cb=Tour.cb;Tour.cb=null;if(cb)cb()}
-function tourLoop(){if(!Tour.on)return;const s=Tour.steps[Tour.i],el=qs(s.sel);if(el){const r=el.getBoundingClientRect(),h=$('tutHole'),b=$('tutBubble'),p=8;h.style.left=r.left-p+'px';h.style.top=r.top-p+'px';h.style.width=r.width+p*2+'px';h.style.height=r.height+p*2+'px';
-  const bh=b.offsetHeight,bw=b.offsetWidth;let top=r.bottom+p+14;if(top+bh>innerHeight-56){top=r.top-p-14-bh;if(top<10)top=innerHeight-bh-60}
-  b.style.top=top+'px';b.style.left=Math.max(14,Math.min(innerWidth-bw-14,r.left+r.width/2-bw/2))+'px'}
- Tour.raf=requestAnimationFrame(tourLoop)}
+const Tour={steps:[],i:0,on:false,last:0,raf:0,cb:null,back:'s-main',wait:false,busy:false,st:0};
+function smoothScrollTo(targetY,dur=520){cancelAnimationFrame(Tour.st);const startY=scrollY,diff=targetY-startY;if(Math.abs(diff)<2)return;const t0=performance.now();const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const tick=now=>{const p=Math.min(1,(now-t0)/dur);scrollTo(0,startY+diff*ease(p));if(p<1)Tour.st=requestAnimationFrame(tick)};Tour.st=requestAnimationFrame(tick)}
+function tourStart(steps,cb,keepBack){if(!keepBack){Tour.back=cur;Tour.greet=false}Tour.steps=steps;Tour.i=0;Tour.on=true;Tour.busy=false;Tour.cb=cb||null;$('tutorialOverlay').classList.add('on');$('tutHint').style.display='block';$('tutGreet').style.display='none';tourShow();cancelAnimationFrame(Tour.raf);tourLoop()}
+function tourPlace(){const s=Tour.steps[Tour.i],el=qs(s.sel);if(!el)return;const r=el.getBoundingClientRect(),h=$('tutHole'),b=$('tutBubble'),p=8;
+ h.style.left=r.left-p+'px';h.style.top=r.top-p+'px';h.style.width=r.width+p*2+'px';h.style.height=r.height+p*2+'px';
+ const bh=b.offsetHeight,bw=b.offsetWidth,gap=16,topSafe=64,botSafe=54;
+ const spaceBelow=innerHeight-botSafe-(r.bottom+p),spaceAbove=(r.top-p)-topSafe;
+ let top,arr='';
+ if(spaceBelow>=bh+gap){top=r.bottom+p+gap;arr='arr-top'}
+ else if(spaceAbove>=bh+gap){top=r.top-p-gap-bh;arr='arr-bot'}
+ else if(spaceBelow>=spaceAbove){top=Math.min(innerHeight-botSafe-bh,r.bottom+p+gap);arr='arr-top'}
+ else{top=Math.max(topSafe,r.top-p-gap-bh);arr='arr-bot'}
+ const left=Math.max(14,Math.min(innerWidth-bw-14,r.left+r.width/2-bw/2));
+ const ax=Math.max(24,Math.min(bw-24,(r.left+r.width/2)-left));
+ b.style.top=top+'px';b.style.left=left+'px';b.style.setProperty('--ax',ax+'px');
+ b.classList.remove('arr-top','arr-bot');if(arr)b.classList.add(arr)}
+function tourShow(){const s=Tour.steps[Tour.i];if(s.screen&&cur!==s.screen){show(s.screen,true);scrollTo(0,0)}
+ const b=$('tutBubble'),dots=Tour.steps.map((_,idx)=>`<i class="${idx===Tour.i?'on':''}"></i>`).join('');
+ b.classList.remove('show','dissolve');
+ b.innerHTML=`<div class="bhead"><span class="stp">Langkah ${Tour.i+1} / ${Tour.steps.length}</span><span class="dots">${dots}</span></div><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p>`;
+ b.style.display='block';Tour.last=Date.now();
+ const el=qs(s.sel);
+ if(el){const r=el.getBoundingClientRect(),bh=b.offsetHeight||150,elH=r.height+16,totalH=elH+18+bh;
+  let idealTop=totalH<innerHeight-110?(innerHeight-totalH)/2:74;
+  if(el.offsetTop+r.height>scrollY+innerHeight-120||r.top<68||r.bottom>innerHeight-120){
+   const docTop=scrollY+r.top;smoothScrollTo(Math.max(0,docTop-idealTop),520)}}
+ tourPlace();requestAnimationFrame(()=>requestAnimationFrame(()=>{b.classList.add('show');Tour.busy=false}))}
+function tourNext(){if(Tour.busy||Date.now()-Tour.last<260)return;Tour.busy=true;
+ const b=$('tutBubble');b.classList.remove('show');b.classList.add('dissolve');
+ setTimeout(()=>{Tour.i++;if(Tour.i>=Tour.steps.length)return tourEnd();tourShow()},240)}
+function tourEnd(){Tour.on=false;Tour.busy=false;cancelAnimationFrame(Tour.raf);cancelAnimationFrame(Tour.st);$('tutorialOverlay').classList.remove('on');const b=$('tutBubble');b.classList.remove('show','dissolve');b.style.display='none';const cb=Tour.cb;Tour.cb=null;if(cb)cb()}
+function tourLoop(){if(!Tour.on)return;tourPlace();Tour.raf=requestAnimationFrame(tourLoop)}
 $('tutClick').onclick=()=>{if(Tour.wait)beginTour();else if(Tour.on)tourNext()};
-$('tutSkip').onclick=e=>{e.stopPropagation();clearTimeout(Tour.gt);Tour.wait=false;$('tutGreet').style.display='none';if(Tour.on)tourEnd();else{$('tutorialOverlay').classList.remove('on');if(Tour.greet)(renderMain(),show('s-main'))}};
+$('tutSkip').onclick=e=>{e.stopPropagation();clearTimeout(Tour.gt);cancelAnimationFrame(Tour.st);Tour.wait=false;$('tutGreet').style.display='none';if(Tour.on)tourEnd();else{$('tutorialOverlay').classList.remove('on');if(Tour.greet)(renderMain(),show('s-main'))}};
 
 /* ===== MENU UTAMA & PENGATURAN ===== */
 function renderMain(){const n=me();$('mainHi').textContent='Halo, '+first(n)+'!';$('btnAdmin').hidden=!isAdmin();const dn=DB.done.includes(n)&&!isAdmin(),d0=L('draft.'+n,null),dr=d0&&d0.n===Q.length?d0:null;
